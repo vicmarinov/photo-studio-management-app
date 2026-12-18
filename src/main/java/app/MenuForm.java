@@ -42,6 +42,7 @@ public class MenuForm extends javax.swing.JFrame {
         containerPanel.setLayout(new java.awt.GridLayout(2, 1, 10, 10));
 
         photoshootsButton.setText("Фотосесии");
+        photoshootsButton.addActionListener(this::photoshootsButtonActionPerformed);
         containerPanel.add(photoshootsButton);
 
         photographersButton.setText("Фотографи");
@@ -51,6 +52,10 @@ public class MenuForm extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void photoshootsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_photoshootsButtonActionPerformed
+        new PhotoshootsForm().setVisible(true);
+    }//GEN-LAST:event_photoshootsButtonActionPerformed
 
     /**
      * @param args the command line arguments

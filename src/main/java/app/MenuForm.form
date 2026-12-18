@@ -52,6 +52,9 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="&#x424;&#x43e;&#x442;&#x43e;&#x441;&#x435;&#x441;&#x438;&#x438;"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="photoshootsButtonActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="photographersButton">
           <Properties>
