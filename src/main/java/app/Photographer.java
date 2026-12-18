@@ -16,6 +16,22 @@ public class Photographer {
     private String email;
     private String town;
     private String address;
+    
+    public Photographer(
+        String name,
+        String surname,
+        String phone,
+        String email,
+        String town,
+        String address
+    ) {
+        this.name = name;
+        this.surname = surname;
+        this.phone = phone;
+        this.email = email;
+        this.town = town;
+        this.address = address;
+    }
 
     public Photographer(
         int id,
@@ -26,13 +42,8 @@ public class Photographer {
         String town,
         String address
     ) {
+        this(name, surname, phone, email, town, address);
         this.id = id;
-        this.name = name;
-        this.surname = surname;
-        this.phone = phone;
-        this.email = email;
-        this.town = town;
-        this.address = address;
     }
 
     public int getId() { return id; }
