@@ -5,19 +5,25 @@
 package app;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
 
 /**
  *
  * @author victor.marinov
  */
 public class MenuForm extends javax.swing.JFrame {
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MenuForm.class.getName());
+    
+    private final DBConnection connection;
 
     /**
      * Creates new form MenuForm
      */
-    public MenuForm() {
+    public MenuForm(DBConnection connection) {
+        this.connection = connection;
         initComponents();
     }
 
@@ -69,7 +75,40 @@ public class MenuForm extends javax.swing.JFrame {
         FlatLightLaf.setup();
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MenuForm().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> {
+            Path filePath = Path.of("database.sqlite");
+            
+            if (!Files.exists(filePath)) {
+                JOptionPane.showMessageDialog(
+                    null,
+                    "Няма файл с база данни:\n" + filePath.toAbsolutePath(),
+                    "Грешка при стартиране",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+            DBConnection connection;
+            try {
+                connection = new DBConnection();
+            } catch (SQLException error) {
+                JOptionPane.showMessageDialog(
+                    null,
+                    "Няма връзка с базата данни:\n" + error.getMessage(),
+                    "Грешка при стартиране",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+            Runtime
+                .getRuntime()
+                .addShutdownHook(new Thread(() -> connection.close()));
+            
+            new MenuForm(connection).setVisible(true);
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
