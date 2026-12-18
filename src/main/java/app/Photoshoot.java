@@ -4,7 +4,7 @@
  */
 package app;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 /**
  *
@@ -14,7 +14,7 @@ public class Photoshoot {
     private int id;
     private String name;
     private String type;
-    private Date dateTime;
+    private LocalDateTime dateTime;
     private String location;
     private String clientName;
     private String clientPhone;
@@ -26,12 +26,11 @@ public class Photoshoot {
     private boolean isCompleted;
     private Photographer photographer;
     private String notes;
-
+    
     public Photoshoot(
-        int id,
         String name,
         String type,
-        Date dateTime,
+        LocalDateTime dateTime,
         String location,
         String clientName,
         String clientPhone,
@@ -44,7 +43,6 @@ public class Photoshoot {
         Photographer photographer,
         String notes
     ) {
-        this.id = id;
         this.name = name;
         this.type = type;
         this.dateTime = dateTime;
@@ -61,10 +59,46 @@ public class Photoshoot {
         this.notes = notes;
     }
 
+    public Photoshoot(
+        int id,
+        String name,
+        String type,
+        LocalDateTime dateTime,
+        String location,
+        String clientName,
+        String clientPhone,
+        String clientEmail,
+        String clientTown,
+        String clientAddress,
+        double price,
+        boolean isPaid,
+        boolean isCompleted,
+        Photographer photographer,
+        String notes
+    ) {
+        this(
+            name,
+            type,
+            dateTime,
+            location,
+            clientName,
+            clientPhone,
+            clientEmail,
+            clientTown,
+            clientAddress,
+            price,
+            isPaid,
+            isCompleted,
+            photographer,
+            notes
+        );
+        this.id = id;
+    }
+
     public int getId() { return id; }
     public String getName() { return name; }
     public String getType() { return type; }
-    public Date getDateTime() { return dateTime; }
+    public LocalDateTime getDateTime() { return dateTime; }
     public String getLocation() { return location; }
     public String getClientName() { return clientName; }
     public String getClientPhone() { return clientPhone; }
@@ -72,8 +106,8 @@ public class Photoshoot {
     public String getClientTown() { return clientTown; }
     public String getClientAddress() { return clientAddress; }
     public double getPrice() { return price; }
-    public boolean isIsPaid() { return isPaid; }
-    public boolean isIsCompleted() { return isCompleted; }
+    public boolean getIsPaid() { return isPaid; }
+    public boolean getIsCompleted() { return isCompleted; }
     public Photographer getPhotographer() { return photographer; }
     public String getNotes() { return notes; }
     
