@@ -61,7 +61,7 @@ public class MenuForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void photoshootsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_photoshootsButtonActionPerformed
-        new PhotoshootsForm().setVisible(true);
+        new PhotoshootsForm(connection).setVisible(true);
     }//GEN-LAST:event_photoshootsButtonActionPerformed
 
     private void photographersButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_photographersButtonActionPerformed

@@ -4,19 +4,56 @@
  */
 package app;
 
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author victor.marinov
  */
 public class PhotoshootsForm extends javax.swing.JFrame {
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PhotoshootsForm.class.getName());
+    
+    private final PhotoshootRepository photoshootRepo;
+    private final PhotographerRepository photographerRepo;
+    
+    private final DefaultListModel<Photoshoot> listModel = new DefaultListModel<>();
 
     /**
      * Creates new form PhotoshootsForm
      */
-    public PhotoshootsForm() {
+    public PhotoshootsForm(DBConnection connection) {
+        photoshootRepo = new PhotoshootRepository(connection);
+        photographerRepo = new PhotographerRepository(connection);
         initComponents();
+        
+        photoshootsList.setModel(listModel);
+        refresh();
+    }
+    
+    private void refresh() {
+        try {
+            List<Photoshoot> photoshoots = photoshootRepo.getAll();
+            
+            listModel.clear();
+            photoshoots.forEach(photoshoot -> listModel.addElement(photoshoot));
+            
+            List<Photographer> photographers = photographerRepo.getAll();
+            
+            photographerField.removeAllItems();
+            photographers.forEach(photographer -> photographerField.addItem(photographer));
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
@@ -74,6 +111,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
 
         photoshootsListScrollPane.setPreferredSize(new java.awt.Dimension(250, 130));
 
+        photoshootsList.addListSelectionListener(this::photoshootsListValueChanged);
         photoshootsListScrollPane.setViewportView(photoshootsList);
 
         asidePanel.add(photoshootsListScrollPane, java.awt.BorderLayout.CENTER);
@@ -131,6 +169,8 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         gridBagConstraints.gridheight = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         detailsPanel.add(dateTimeLabel, gridBagConstraints);
+
+        dateTimeField.setModel(new javax.swing.SpinnerDateModel());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
@@ -251,6 +291,8 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         gridBagConstraints.gridy = 12;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         detailsPanel.add(priceLabel, gridBagConstraints);
+
+        priceField.setModel(new javax.swing.SpinnerNumberModel(0.0d, null, null, 1.0d));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 14;
@@ -325,30 +367,42 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
+    private void photoshootsListValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_photoshootsListValueChanged
+        if (evt.getValueIsAdjusting()) return;
+        
+        Photoshoot selectedPhotoshoot = photoshootsList.getSelectedValue();
+        if (selectedPhotoshoot == null) return;
+        
+        Date dateTime = Date.from(
+            selectedPhotoshoot.getDateTime().atZone(java.time.ZoneId.systemDefault()).toInstant()
+        );
+        
+        Photographer photographer = null;
+        for (int i = 0; i < photographerField.getItemCount(); i++) {
+            Photographer itemPhotographer = photographerField.getItemAt(i);
+            Photographer photoshootPhotographer = selectedPhotoshoot.getPhotographer();
+            
+            if (itemPhotographer.getId() == photoshootPhotographer.getId()) {
+                photographer = itemPhotographer;
+                break;
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new PhotoshootsForm().setVisible(true));
-    }
+        
+        nameField.setText(selectedPhotoshoot.getName());
+        typeField.setText(selectedPhotoshoot.getType());
+        dateTimeField.setValue(dateTime);
+        locationField.setText(selectedPhotoshoot.getLocation());
+        clientNameField.setText(selectedPhotoshoot.getClientName());
+        clientPhoneField.setText(selectedPhotoshoot.getClientPhone());
+        clientEmailField.setText(selectedPhotoshoot.getClientEmail());
+        clientTownField.setText(selectedPhotoshoot.getClientTown());
+        clientAddressField.setText(selectedPhotoshoot.getClientAddress());
+        priceField.setValue(selectedPhotoshoot.getPrice());
+        paidCheckBox.setSelected(selectedPhotoshoot.getIsPaid());
+        completedCheck.setSelected(selectedPhotoshoot.getIsCompleted());
+        photographerField.setSelectedItem(photographer);
+        notesField.setText(selectedPhotoshoot.getNotes());
+    }//GEN-LAST:event_photoshootsListValueChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel asidePanel;
@@ -379,9 +433,9 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     private javax.swing.JScrollPane notesScrollPane;
     private javax.swing.JCheckBox paidCheckBox;
     private javax.swing.JLabel paidLabel;
-    private javax.swing.JComboBox<String> photographerField;
+    private javax.swing.JComboBox<Photographer> photographerField;
     private javax.swing.JLabel photographerLabel;
-    private javax.swing.JList<String> photoshootsList;
+    private javax.swing.JList<Photoshoot> photoshootsList;
     private javax.swing.JScrollPane photoshootsListScrollPane;
     private javax.swing.JSpinner priceField;
     private javax.swing.JLabel priceLabel;
