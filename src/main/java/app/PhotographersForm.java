@@ -47,7 +47,9 @@ public class PhotographersForm extends javax.swing.JFrame {
         try {
             Photographer selectedPhotographer = photographersList.getSelectedValue();
             
-            List<Photographer> photographers = photographerRepo.getAll();
+            List<Photographer> photographers = photographerRepo.getAll(
+                searchField.getText()
+            );
             listModel.clear();
             for (Photographer photographer : photographers) {
                 listModel.addElement(photographer);
@@ -85,6 +87,9 @@ public class PhotographersForm extends javax.swing.JFrame {
         asidePanel = new javax.swing.JPanel();
         photographersListScrollPane = new javax.swing.JScrollPane();
         photographersList = new javax.swing.JList<>();
+        topBarPanel = new javax.swing.JPanel();
+        searchField = new javax.swing.JTextField();
+        addButton = new javax.swing.JButton();
         detailsPanel = new javax.swing.JPanel();
         nameLabel = new javax.swing.JLabel();
         nameField = new javax.swing.JTextField();
@@ -111,12 +116,33 @@ public class PhotographersForm extends javax.swing.JFrame {
         setPreferredSize(new java.awt.Dimension(1000, 750));
 
         asidePanel.setPreferredSize(new java.awt.Dimension(250, 300));
-        asidePanel.setLayout(new java.awt.BorderLayout());
+        asidePanel.setLayout(new java.awt.BorderLayout(5, 5));
 
         photographersList.addListSelectionListener(this::photographersListValueChanged);
         photographersListScrollPane.setViewportView(photographersList);
 
         asidePanel.add(photographersListScrollPane, java.awt.BorderLayout.CENTER);
+
+        java.awt.GridBagLayout jPanel1Layout = new java.awt.GridBagLayout();
+        jPanel1Layout.columnWidths = new int[] {0, 5, 0};
+        jPanel1Layout.rowHeights = new int[] {0};
+        topBarPanel.setLayout(jPanel1Layout);
+
+        searchField.addActionListener(this::searchFieldActionPerformed);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        topBarPanel.add(searchField, gridBagConstraints);
+
+        addButton.setText("+");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        topBarPanel.add(addButton, gridBagConstraints);
+
+        asidePanel.add(topBarPanel, java.awt.BorderLayout.NORTH);
 
         getContentPane().add(asidePanel, java.awt.BorderLayout.WEST);
 
@@ -418,7 +444,12 @@ public class PhotographersForm extends javax.swing.JFrame {
         refresh();
     }//GEN-LAST:event_deleteButtonActionPerformed
 
+    private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
+        refresh();
+    }//GEN-LAST:event_searchFieldActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addButton;
     private javax.swing.JTextArea addressField;
     private javax.swing.JScrollPane addressFieldScrollPane;
     private javax.swing.JLabel addressLabel;
@@ -438,8 +469,10 @@ public class PhotographersForm extends javax.swing.JFrame {
     private javax.swing.JTable photoshootsTable;
     private javax.swing.JScrollPane photoshootsTableScrollPane;
     private javax.swing.JToggleButton saveButton;
+    private javax.swing.JTextField searchField;
     private javax.swing.JTextField surnameField;
     private javax.swing.JLabel surnameLabel;
+    private javax.swing.JPanel topBarPanel;
     private javax.swing.JTextField townField;
     private javax.swing.JLabel townLabel;
     // End of variables declaration//GEN-END:variables

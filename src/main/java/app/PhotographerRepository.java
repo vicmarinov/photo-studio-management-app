@@ -35,20 +35,33 @@ public class PhotographerRepository {
     }
     
     public List<Photographer> getAll() throws SQLException {
+        return getAll(null);
+    }
+    
+    public List<Photographer> getAll(String fullNameFilter) throws SQLException {
         List<Photographer> allPhotographers = new ArrayList<>();
+        
+        String filter = fullNameFilter == null || fullNameFilter.trim().isEmpty()
+                ? "%"
+                : "%" + fullNameFilter.trim().toLowerCase() + "%";
         
         try (
             PreparedStatement statement = connection.prepareStatement("""
                 SELECT id, name, surname, phone, email, town, address
                 FROM photographers
+                WHERE LOWER(CONCAT_WS(' ', name, surname)) LIKE ?
                 ORDER BY name, surname
             """);
-            
-            ResultSet resultSet = statement.executeQuery();
         ) {
-            while (resultSet.next()) {
-                Photographer photographer = readPhotographer(resultSet);
-                allPhotographers.add(photographer);
+            statement.setString(1, filter);
+            
+            try (
+                ResultSet resultSet = statement.executeQuery();
+            ) {
+                while (resultSet.next()) {
+                    Photographer photographer = readPhotographer(resultSet);
+                    allPhotographers.add(photographer);
+                }
             }
         }
         
