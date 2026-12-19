@@ -405,41 +405,48 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         if (evt.getValueIsAdjusting()) return;
         
         Photoshoot selectedPhotoshoot = photoshootsList.getSelectedValue();
-        if (selectedPhotoshoot == null) return;
         
-        Date dateTime = Date.from(
-            selectedPhotoshoot.getDateTime().atZone(ZoneId.systemDefault()).toInstant()
+        nameField         .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getName()         );
+        typeField         .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getType()         );
+        locationField     .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getLocation()     );
+        clientNameField   .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getClientName()   );
+        clientPhoneField  .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getClientPhone()  );
+        clientEmailField  .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getClientEmail()  );
+        clientTownField   .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getClientTown()   );
+        clientAddressField.setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getClientAddress());
+        priceField        .setValue   (selectedPhotoshoot == null    ?  0.00 : selectedPhotoshoot.getPrice()        );
+        paidCheckBox      .setSelected(selectedPhotoshoot == null    ? false : selectedPhotoshoot.getIsPaid()       );
+        completedCheckBox .setSelected(selectedPhotoshoot == null    ? false : selectedPhotoshoot.getIsCompleted()  );
+        notesField        .setText    (selectedPhotoshoot == null    ?    "" : selectedPhotoshoot.getNotes()        );
+        
+        dateTimeField.setValue(
+            selectedPhotoshoot == null
+                ? new Date()
+                : Date.from(
+                    selectedPhotoshoot
+                        .getDateTime()
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                )
         );
         
         Photographer photographer = null;
-        for (int i = 0; i < photographerField.getItemCount(); i++) {
-            Photographer itemPhotographer = photographerField.getItemAt(i);
-            Photographer photoshootPhotographer = selectedPhotoshoot.getPhotographer();
-            
-            if (photoshootPhotographer == null) {
-                break;
-            }
-            
-            if (itemPhotographer.getId() == photoshootPhotographer.getId()) {
-                photographer = itemPhotographer;
-                break;
+        if (selectedPhotoshoot != null ) {
+            for (int i = 0; i < photographerField.getItemCount(); i++) {
+                Photographer itemPhotographer = photographerField.getItemAt(i);
+                Photographer photoshootPhotographer = selectedPhotoshoot.getPhotographer();
+                
+                if (photoshootPhotographer == null) {
+                    break;
+                }
+                
+                if (itemPhotographer.getId() == photoshootPhotographer.getId()) {
+                    photographer = itemPhotographer;
+                    break;
+                }
             }
         }
-        
-        nameField.setText(selectedPhotoshoot.getName());
-        typeField.setText(selectedPhotoshoot.getType());
-        dateTimeField.setValue(dateTime);
-        locationField.setText(selectedPhotoshoot.getLocation());
-        clientNameField.setText(selectedPhotoshoot.getClientName());
-        clientPhoneField.setText(selectedPhotoshoot.getClientPhone());
-        clientEmailField.setText(selectedPhotoshoot.getClientEmail());
-        clientTownField.setText(selectedPhotoshoot.getClientTown());
-        clientAddressField.setText(selectedPhotoshoot.getClientAddress());
-        priceField.setValue(selectedPhotoshoot.getPrice());
-        paidCheckBox.setSelected(selectedPhotoshoot.getIsPaid());
-        completedCheckBox.setSelected(selectedPhotoshoot.getIsCompleted());
         photographerField.setSelectedItem(photographer);
-        notesField.setText(selectedPhotoshoot.getNotes());
     }//GEN-LAST:event_photoshootsListValueChanged
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
@@ -574,21 +581,6 @@ public class PhotoshootsForm extends javax.swing.JFrame {
             
             return;
         }
-        
-        nameField.setText("");
-        typeField.setText("");
-        dateTimeField.setValue(new Date());
-        locationField.setText("");
-        clientNameField.setText("");
-        clientPhoneField.setText("");
-        clientEmailField.setText("");
-        clientTownField.setText("");
-        clientAddressField.setText("");
-        priceField.setValue(0);
-        paidCheckBox.setSelected(false);
-        completedCheckBox.setSelected(false);
-        photographerField.setSelectedItem(null);
-        notesField.setText("");
         
         refresh();
     }//GEN-LAST:event_deleteButtonActionPerformed
