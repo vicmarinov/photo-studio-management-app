@@ -5,10 +5,10 @@
 package app;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -137,6 +137,7 @@ public class PhotographersForm extends javax.swing.JFrame {
         topBarPanel.add(searchField, gridBagConstraints);
 
         addButton.setText("+");
+        addButton.addActionListener(this::addButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 0;
@@ -335,24 +336,11 @@ public class PhotographersForm extends javax.swing.JFrame {
         String newTown = townField.getText().trim();
         String newAddress = addressField.getText().trim();
         
-        List<String> errorMessages = new ArrayList<>();
+        List<String> errorMessages = Photographer.validate(
+            newName, newSurname, newPhone, newEmail, newTown, newAddress
+        );
         
-        if (
-            newName.isBlank() || newSurname.isBlank() || newPhone.isBlank() ||
-            newEmail.isBlank() || newTown.isBlank() || newAddress.isBlank()
-        ) {
-            errorMessages.add("Всички полета са задължителни.");
-        }
-        
-        if (!newPhone.isBlank() && !newPhone.matches("^\\+\\d(\\d|\\s)+$")) {
-            errorMessages.add("Невалиден формат на телефонния номер.");
-        }
-        
-        if (!newEmail.isBlank() && !newEmail.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
-            errorMessages.add("Невалиден имейл адрес.");
-        }
-        
-        if (errorMessages.size() > 0) {
+        if (!errorMessages.isEmpty()) {
             JOptionPane.showMessageDialog(
                 this,
                 String.join(" ", errorMessages),
@@ -365,12 +353,7 @@ public class PhotographersForm extends javax.swing.JFrame {
        
         Photographer editedPhotographer = new Photographer(
             selectedPhotographer.getId(),
-            newName,
-            newSurname,
-            newPhone,
-            newEmail,
-            newTown,
-            newAddress
+            newName, newSurname, newPhone, newEmail, newTown, newAddress
         );
         
         try {
@@ -447,6 +430,89 @@ public class PhotographersForm extends javax.swing.JFrame {
     private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
         refresh();
     }//GEN-LAST:event_searchFieldActionPerformed
+
+    private void addButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
+        JTextField newNameField = new JTextField();
+        JTextField newSurnameField = new JTextField();
+        JTextField newPhoneField = new JTextField();
+        JTextField newEmailField = new JTextField();
+        JTextField newTownField = new JTextField();
+        JTextField newAddressField = new JTextField();
+        
+        Object[] dialogContent = {
+            "Име:",     newNameField,
+            "Фамилия:", newSurnameField,
+            "Телефон:", newPhoneField,
+            "Имейл:",   newEmailField,
+            "Град:",    newTownField,
+            "Адрес:",   newAddressField
+        };
+        
+        int wannaCreatePhotographer = JOptionPane.showConfirmDialog(
+            this,
+            dialogContent,
+            "Добавяне на фотограф",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
+        );
+        
+        if (wannaCreatePhotographer != JOptionPane.OK_OPTION) {
+            return;
+        }
+        
+        String newName = newNameField.getText().trim();
+        String newSurname = newSurnameField.getText().trim();
+        String newPhone = newPhoneField.getText().trim();
+        String newEmail = newEmailField.getText().trim();
+        String newTown = newTownField.getText().trim();
+        String newAddress = newAddressField.getText().trim();
+        
+        List<String> errorMessages = Photographer.validate(
+            newName, newSurname, newPhone, newEmail, newTown, newAddress
+        );
+        
+        if (!errorMessages.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                String.join(" ", errorMessages),
+                "Невалидни данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+       
+        Photographer photographerToAdd = new Photographer(
+            newName, newSurname, newPhone, newEmail, newTown, newAddress
+        );
+        
+        try {
+            boolean success = photographerRepo.insert(photographerToAdd);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотографът не беше успешно добавен.",
+                    "Неуспешно добавяне",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        refresh();
+    }//GEN-LAST:event_addButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton;
