@@ -5,6 +5,8 @@
 package app;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -28,20 +30,11 @@ public class Photoshoot {
     private String notes;
     
     public Photoshoot(
-        String name,
-        String type,
-        LocalDateTime dateTime,
-        String location,
-        String clientName,
-        String clientPhone,
-        String clientEmail,
-        String clientTown,
-        String clientAddress,
-        double price,
-        boolean isPaid,
-        boolean isCompleted,
-        Photographer photographer,
-        String notes
+        String name, String type, LocalDateTime dateTime, String location,
+        String clientName, String clientPhone, String clientEmail,
+        String clientTown, String clientAddress,
+        double price, boolean isPaid, boolean isCompleted,
+        Photographer photographer, String notes
     ) {
         this.name = name;
         this.type = type;
@@ -61,36 +54,17 @@ public class Photoshoot {
 
     public Photoshoot(
         int id,
-        String name,
-        String type,
-        LocalDateTime dateTime,
-        String location,
-        String clientName,
-        String clientPhone,
-        String clientEmail,
-        String clientTown,
-        String clientAddress,
-        double price,
-        boolean isPaid,
-        boolean isCompleted,
-        Photographer photographer,
-        String notes
+        String name, String type, LocalDateTime dateTime, String location,
+        String clientName, String clientPhone, String clientEmail,
+        String clientTown, String clientAddress,
+        double price, boolean isPaid, boolean isCompleted,
+        Photographer photographer, String notes
     ) {
         this(
-            name,
-            type,
-            dateTime,
-            location,
-            clientName,
-            clientPhone,
-            clientEmail,
-            clientTown,
-            clientAddress,
-            price,
-            isPaid,
-            isCompleted,
-            photographer,
-            notes
+            name, type, dateTime, location,
+            clientName, clientPhone, clientEmail, clientTown, clientAddress,
+            price, isPaid, isCompleted,
+            photographer, notes
         );
         this.id = id;
     }
@@ -114,5 +88,47 @@ public class Photoshoot {
     @Override
     public String toString () {
         return name + " " + "(" + type + ")";
+    }
+    
+    public static List<String> validate(
+        String name, String type, LocalDateTime dateTime, String location,
+        String clientName, String clientPhone, String clientEmail,
+        String clientTown, String clientAddress,
+        double price, boolean isPaid, boolean isCompleted,
+        Photographer photographer, String notes
+    ) {
+        List<String> errorMessages = new ArrayList<>();
+        
+        name           = name.trim();
+        type           = type.trim();
+        location       = location.trim();
+        clientName     = clientName.trim();
+        clientPhone    = clientPhone.trim();
+        clientEmail    = clientEmail.trim();
+        clientTown     = clientTown.trim();
+        clientAddress  = clientAddress.trim();
+        notes          = notes.trim();
+        
+        if (
+            name.isBlank() || type.isBlank() ||
+            dateTime == null || location.isBlank() ||
+            clientName.isBlank() || clientPhone.isBlank()
+        ) {
+            errorMessages.add("Полетата за название, тип, дата и час, локация, име и телефон на клиент са задължителни");
+        }
+        
+        if (!clientPhone.isBlank() && !clientPhone.matches("^\\+\\d(\\d|\\s)+$")) {
+            errorMessages.add("Невалиден формат на телефонния номер на клиента.");
+        }
+        
+        if (!clientEmail.isBlank() && !clientEmail.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+            errorMessages.add("Невалиден имейл адрес на клиента.");
+        }
+        
+        if (price < 0) {
+            errorMessages.add("Невалидна цена.");
+        }
+        
+        return errorMessages;
     }
 }

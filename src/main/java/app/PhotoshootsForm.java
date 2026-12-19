@@ -10,8 +10,17 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListModel;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
+import javax.swing.SpinnerNumberModel;
 
 /**
  *
@@ -152,6 +161,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         topBarPanel.add(searchField, gridBagConstraints);
 
         addButton.setText("+");
+        addButton.addActionListener(this::addButtonActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 0;
@@ -497,27 +507,11 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         Photographer newPhotographer = (Photographer) photographerField.getSelectedItem();
         String newNotes = notesField.getText().trim();
         
-        List<String> errorMessages = new ArrayList<>();
-        
-        if (
-            newName.isBlank() || newType.isBlank() ||
-            newDateTime == null || newLocation.isBlank() ||
-            newClientName.isBlank() || newClientPhone.isBlank()
-        ) {
-            errorMessages.add("Полетата за название, тип, дата и час, локация, име и телефон на клиент са задължителни");
-        }
-        
-        if (!newClientPhone.isBlank() && !newClientPhone.matches("^\\+\\d(\\d|\\s)+$")) {
-            errorMessages.add("Невалиден формат на телефонния номер на клиента.");
-        }
-        
-        if (!newClientEmail.isBlank() && !newClientEmail.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
-            errorMessages.add("Невалиден имейл адрес на клиента.");
-        }
-        
-        if (newPrice < 0) {
-            errorMessages.add("Невалидна цена.");
-        }
+        List<String> errorMessages = Photoshoot.validate(
+            newName, newType, newDateTime, newLocation,
+            newClientName, newClientPhone, newClientEmail, newClientTown, newClientAddress,
+            newPrice, newIsPaid, newIsCompleted, newPhotographer, newNotes
+        );
         
         if (!errorMessages.isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -614,6 +608,133 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
         refresh();
     }//GEN-LAST:event_searchFieldActionPerformed
+
+    private void addButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
+        JTextField newNameField = new JTextField();
+        JTextField newTypeField = new JTextField();
+        JSpinner newDateTimeField = new JSpinner(new SpinnerDateModel());
+        JTextField newLocationField = new JTextField();
+        JTextField newClientNameField = new JTextField();
+        JTextField newClientPhoneField = new JTextField();
+        JTextField newClientEmailField = new JTextField();
+        JTextField newClientTownField = new JTextField();
+        JTextArea newClientAddressField = new JTextArea(3, 20);
+        newClientAddressField.setLineWrap(true);
+        newClientAddressField.setWrapStyleWord(true);
+        JScrollPane newClientAddressScrollPane = new JScrollPane(newClientAddressField);
+        
+        JSpinner newPriceField = new JSpinner(new SpinnerNumberModel(0.0d, null, null, 1.0d));
+        JCheckBox newPaidCheckBox = new JCheckBox("Платено");
+        JCheckBox newCompletedCheckBox = new JCheckBox("Изпълнено");
+        
+        DefaultComboBoxModel<Photographer> photographersModel = new DefaultComboBoxModel<>();
+        for (int i = 0; i < photographerField.getItemCount(); i++) {
+            photographersModel.addElement(photographerField.getItemAt(i));
+        }
+        JComboBox<Photographer> newPhotographerField = new JComboBox<>(photographersModel);
+        
+        JTextArea newNotesField = new JTextArea(3, 20);
+        newNotesField.setLineWrap(true);
+        newNotesField.setWrapStyleWord(true);
+        JScrollPane newNotesScrollPane = new JScrollPane(newNotesField);
+        
+        Object[] dialogContent = {
+            "Название:", newNameField,
+            "Тип:", newTypeField,
+            "Дата и час:", newDateTimeField,
+            "Локация:", newLocationField,
+            "Име на клиент:", newClientNameField,
+            "Телефон на клиент:", newClientPhoneField,
+            "Имейл на клиент:", newClientEmailField,
+            "Град на клиент:", newClientTownField,
+            "Адрес на клиент:", newClientAddressScrollPane,
+            "Цена:", newPriceField,
+            newPaidCheckBox,
+            newCompletedCheckBox,
+            "Фотограф:", newPhotographerField,
+            "Бележки:", newNotesScrollPane
+        };
+        
+        int wannaCreatePhotoshoot = JOptionPane.showConfirmDialog(
+            this,
+            dialogContent,
+            "Добавяне на фотосесия",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
+        );
+        
+        if (wannaCreatePhotoshoot != JOptionPane.OK_OPTION) {
+            return;
+        }
+        
+        String newName = newNameField.getText().trim();
+        String newType = newTypeField.getText().trim();
+        LocalDateTime newDateTime = LocalDateTime.ofInstant(
+            ((Date) newDateTimeField.getValue()).toInstant(),
+            ZoneId.systemDefault()
+        );
+        String newLocation = newLocationField.getText().trim();
+        String newClientName = newClientNameField.getText().trim();
+        String newClientPhone = newClientPhoneField.getText().trim();
+        String newClientEmail = newClientEmailField.getText().trim();
+        String newClientTown = newClientTownField.getText().trim();
+        String newClientAddress = newClientAddressField.getText().trim();
+        double newPrice = (double) newPriceField.getValue();
+        boolean newIsPaid = newPaidCheckBox.isSelected();
+        boolean newIsCompleted = newCompletedCheckBox.isSelected();
+        Photographer newPhotographer = (Photographer) newPhotographerField.getSelectedItem();
+        String newNotes = newNotesField.getText().trim();
+        
+        List<String> errorMessages = Photoshoot.validate(
+            newName, newType, newDateTime, newLocation,
+            newClientName, newClientPhone, newClientEmail, newClientTown, newClientAddress,
+            newPrice, newIsPaid, newIsCompleted, newPhotographer, newNotes
+        );
+        
+        if (!errorMessages.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                String.join(" ", errorMessages),
+                "Невалидни данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+       
+        Photoshoot photoshootToAdd = new Photoshoot(
+            newName, newType, newDateTime, newLocation,
+            newClientName, newClientPhone, newClientEmail, newClientTown, newClientAddress,
+            newPrice, newIsPaid, newIsCompleted, newPhotographer, newNotes
+        );
+        
+        try {
+            boolean success = photoshootRepo.insert(photoshootToAdd);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотосесията не беше успешно добавена.",
+                    "Неуспешно добавяне",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        refresh();
+    }//GEN-LAST:event_addButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton;
