@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -18,16 +19,27 @@ public class PhotographersForm extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PhotographersForm.class.getName());
     
     private final PhotographerRepository photographerRepo;
+    private final PhotoshootRepository photoshootRepo;
+    
     private final DefaultListModel<Photographer> listModel = new DefaultListModel<>();
+    private final DefaultTableModel photoshootsTableModel = new DefaultTableModel(
+        new String[] { "Название", "Тип", "Дата и час", "Локация", "Клиент", "Цена" },
+        0
+    ) {
+        @Override
+        public boolean isCellEditable (int row, int column) { return false; }
+    };
 
     /**
      * Creates new form PhotographersForm
      */
     public PhotographersForm(DBConnection connection) {
         photographerRepo = new PhotographerRepository(connection);
+        photoshootRepo = new PhotoshootRepository(connection);
         initComponents();
         
         photographersList.setModel(listModel);
+        photoshootsTable.setModel(photoshootsTableModel);
         refresh();
     }
     
@@ -245,6 +257,31 @@ public class PhotographersForm extends javax.swing.JFrame {
         emailField.setText(selectedPhotographer.getEmail());
         townField.setText(selectedPhotographer.getTown());
         addressField.setText(selectedPhotographer.getAddress());
+        
+        photoshootsTableModel.setRowCount(0);
+        
+        try {
+            List<Photoshoot> photoshoots = photoshootRepo
+                .getByPhotographer(selectedPhotographer);
+            
+            photoshoots.forEach(photoshoot -> photoshootsTableModel.addRow(
+                new Object[] {
+                    photoshoot.getName(),
+                    photoshoot.getType(),
+                    photoshoot.getDateTime(),
+                    photoshoot.getLocation(),
+                    photoshoot.getClientName(),
+                    photoshoot.getPrice()
+                }
+            ));
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
     }//GEN-LAST:event_photographersListValueChanged
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed

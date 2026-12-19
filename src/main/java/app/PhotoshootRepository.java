@@ -102,6 +102,35 @@ public class PhotoshootRepository {
         }
     }
     
+    public List<Photoshoot> getByPhotographer(Photographer photographer) throws SQLException {
+        List<Photoshoot> photoshoots = new ArrayList<>();
+        
+        try (
+            PreparedStatement statement = connection.prepareStatement("""
+                SELECT
+                    id, name, type, date_time, location, client_name,
+                    client_phone, client_email, client_town, client_address,
+                    price, is_paid, is_completed, photographer_id, notes
+                FROM photoshoots
+                WHERE photographer_id = ?
+                ORDER BY date_time, name
+            """);
+        ) {
+            statement.setInt(1, photographer.getId());
+            
+            try (
+                ResultSet resultSet = statement.executeQuery();
+            ) {
+                while (resultSet.next()) {
+                    Photoshoot photoshoot = readPhotoshoot(resultSet);
+                    photoshoots.add(photoshoot);
+                }
+            }
+        }
+        
+        return photoshoots;
+    }
+    
     public boolean insert(Photoshoot photoshoot) throws SQLException {
         try (
             PreparedStatement statement = connection.prepareStatement("""
