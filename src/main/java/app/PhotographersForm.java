@@ -262,38 +262,39 @@ public class PhotographersForm extends javax.swing.JFrame {
         if (evt.getValueIsAdjusting()) return;
         
         Photographer selectedPhotographer = photographersList.getSelectedValue();
-        if (selectedPhotographer == null) return;
         
-        nameField.setText(selectedPhotographer.getName());
-        surnameField.setText(selectedPhotographer.getSurname());
-        phoneField.setText(selectedPhotographer.getPhone());
-        emailField.setText(selectedPhotographer.getEmail());
-        townField.setText(selectedPhotographer.getTown());
-        addressField.setText(selectedPhotographer.getAddress());
+        nameField   .setText(selectedPhotographer == null ? "" : selectedPhotographer.getName()   );
+        surnameField.setText(selectedPhotographer == null ? "" : selectedPhotographer.getSurname());
+        phoneField  .setText(selectedPhotographer == null ? "" : selectedPhotographer.getPhone()  );
+        emailField  .setText(selectedPhotographer == null ? "" : selectedPhotographer.getEmail()  );
+        townField   .setText(selectedPhotographer == null ? "" : selectedPhotographer.getTown()   );
+        addressField.setText(selectedPhotographer == null ? "" : selectedPhotographer.getAddress());
         
         photoshootsTableModel.setRowCount(0);
         
-        try {
-            List<Photoshoot> photoshoots = photoshootRepo
-                .getByPhotographer(selectedPhotographer);
-            
-            photoshoots.forEach(photoshoot -> photoshootsTableModel.addRow(
-                new Object[] {
-                    photoshoot.getName(),
-                    photoshoot.getType(),
-                    photoshoot.getDateTime(),
-                    photoshoot.getLocation(),
-                    photoshoot.getClientName(),
-                    photoshoot.getPrice()
-                }
-            ));
-        } catch (SQLException error) {
-            JOptionPane.showMessageDialog(
-                this,
-                error.getMessage(),
-                "Грешка при заявка към базата данни",
-                JOptionPane.ERROR_MESSAGE
-            );
+        if (selectedPhotographer != null) {
+            try {
+                List<Photoshoot> photoshoots = photoshootRepo
+                    .getByPhotographer(selectedPhotographer);
+                
+                photoshoots.forEach(photoshoot -> photoshootsTableModel.addRow(
+                    new Object[] {
+                        photoshoot.getName(),
+                        photoshoot.getType(),
+                        photoshoot.getDateTime(),
+                        photoshoot.getLocation(),
+                        photoshoot.getClientName(),
+                        photoshoot.getPrice()
+                    }
+                ));
+            } catch (SQLException error) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    error.getMessage(),
+                    "Грешка при заявка към базата данни",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }//GEN-LAST:event_photographersListValueChanged
 
@@ -413,14 +414,6 @@ public class PhotographersForm extends javax.swing.JFrame {
             
             return;
         }
-        
-        nameField.setText("");
-        surnameField.setText("");
-        phoneField.setText("");
-        emailField.setText("");
-        townField.setText("");
-        addressField.setText("");
-        photoshootsTableModel.setRowCount(0);
         
         refresh();
     }//GEN-LAST:event_deleteButtonActionPerformed
