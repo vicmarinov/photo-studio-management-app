@@ -99,7 +99,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         paidLabel = new javax.swing.JLabel();
         paidCheckBox = new javax.swing.JCheckBox();
         completedLabel = new javax.swing.JLabel();
-        completedCheck = new javax.swing.JCheckBox();
+        completedCheckBox = new javax.swing.JCheckBox();
         photographerLabel = new javax.swing.JLabel();
         photographerField = new javax.swing.JComboBox<>();
         notesLabel = new javax.swing.JLabel();
@@ -107,6 +107,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         notesField = new javax.swing.JTextArea();
         controlsPanel = new javax.swing.JPanel();
         saveButton = new javax.swing.JButton();
+        deleteButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Фотосесии");
@@ -327,7 +328,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 14;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        detailsPanel.add(completedCheck, gridBagConstraints);
+        detailsPanel.add(completedCheckBox, gridBagConstraints);
 
         photographerLabel.setText("Фотограф");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -372,6 +373,10 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         saveButton.setText("Запази редакциите");
         saveButton.addActionListener(this::saveButtonActionPerformed);
         controlsPanel.add(saveButton);
+
+        deleteButton.setText("Изтрий фотосесията");
+        deleteButton.addActionListener(this::deleteButtonActionPerformed);
+        controlsPanel.add(deleteButton);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -421,7 +426,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         clientAddressField.setText(selectedPhotoshoot.getClientAddress());
         priceField.setValue(selectedPhotoshoot.getPrice());
         paidCheckBox.setSelected(selectedPhotoshoot.getIsPaid());
-        completedCheck.setSelected(selectedPhotoshoot.getIsCompleted());
+        completedCheckBox.setSelected(selectedPhotoshoot.getIsCompleted());
         photographerField.setSelectedItem(photographer);
         notesField.setText(selectedPhotoshoot.getNotes());
     }//GEN-LAST:event_photoshootsListValueChanged
@@ -444,7 +449,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         String newClientAddress = clientAddressField.getText().trim();
         double newPrice = (double) priceField.getValue();
         boolean newIsPaid = paidCheckBox.isSelected();
-        boolean newIsCompleted = completedCheck.isSelected();
+        boolean newIsCompleted = completedCheckBox.isSelected();
         Photographer newPhotographer = (Photographer) photographerField.getSelectedItem();
         String newNotes = notesField.getText().trim();
         
@@ -519,6 +524,64 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         refresh();
     }//GEN-LAST:event_saveButtonActionPerformed
 
+    private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
+        Photoshoot selectedPhotoshoot = photoshootsList.getSelectedValue();
+        if (selectedPhotoshoot == null) return;
+        
+        int wannaDelete = JOptionPane.showConfirmDialog(
+            this,
+            "Наистина ли искате да изтриете тази фотосесия:" + "\n" + selectedPhotoshoot,
+            "Потвърждение за изтриване",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+        
+        if (wannaDelete != JOptionPane.YES_OPTION) return;
+        
+        try {
+            int idToDelete = selectedPhotoshoot.getId();
+            boolean success = photoshootRepo.deleteById(idToDelete);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотосесията не беше успешно изтрита.",
+                    "Неуспешно изтриване",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        nameField.setText("");
+        typeField.setText("");
+        dateTimeField.setValue(new Date());
+        locationField.setText("");
+        clientNameField.setText("");
+        clientPhoneField.setText("");
+        clientEmailField.setText("");
+        clientTownField.setText("");
+        clientAddressField.setText("");
+        priceField.setValue(0);
+        paidCheckBox.setSelected(false);
+        completedCheckBox.setSelected(false);
+        photographerField.setSelectedItem(null);
+        notesField.setText("");
+        
+        refresh();
+    }//GEN-LAST:event_deleteButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel asidePanel;
     private javax.swing.JTextArea clientAddressField;
@@ -534,11 +597,12 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     private javax.swing.JLabel clientPhoneLabel;
     private javax.swing.JTextField clientTownField;
     private javax.swing.JLabel clientTownLabel;
-    private javax.swing.JCheckBox completedCheck;
+    private javax.swing.JCheckBox completedCheckBox;
     private javax.swing.JLabel completedLabel;
     private javax.swing.JPanel controlsPanel;
     private javax.swing.JSpinner dateTimeField;
     private javax.swing.JLabel dateTimeLabel;
+    private javax.swing.JButton deleteButton;
     private javax.swing.JPanel detailsPanel;
     private javax.swing.JTextField locationField;
     private javax.swing.JLabel locationLabel;
