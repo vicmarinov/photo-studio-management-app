@@ -4,19 +4,46 @@
  */
 package app;
 
+import java.sql.SQLException;
+import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author victor.marinov
  */
 public class PhotographersForm extends javax.swing.JFrame {
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PhotographersForm.class.getName());
+    
+    private final PhotographerRepository photographerRepo;
+    private final DefaultListModel<Photographer> listModel = new DefaultListModel<>();
 
     /**
      * Creates new form PhotographersForm
      */
-    public PhotographersForm() {
+    public PhotographersForm(DBConnection connection) {
+        photographerRepo = new PhotographerRepository(connection);
         initComponents();
+        
+        photographersList.setModel(listModel);
+        refresh();
+    }
+    
+    private void refresh() {
+        try {
+            List<Photographer> photographers = photographerRepo.getAll();
+            
+            listModel.clear();
+            photographers.forEach(photographer -> listModel.addElement(photographer));
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
@@ -57,6 +84,7 @@ public class PhotographersForm extends javax.swing.JFrame {
         asidePanel.setPreferredSize(new java.awt.Dimension(250, 300));
         asidePanel.setLayout(new java.awt.BorderLayout());
 
+        photographersList.addListSelectionListener(this::photographersListValueChanged);
         photographersListScrollPane.setViewportView(photographersList);
 
         asidePanel.add(photographersListScrollPane, java.awt.BorderLayout.CENTER);
@@ -184,30 +212,19 @@ public class PhotographersForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new PhotographersForm().setVisible(true));
-    }
+    private void photographersListValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_photographersListValueChanged
+        if (evt.getValueIsAdjusting()) return;
+        
+        Photographer selectedPhotographer = photographersList.getSelectedValue();
+        if (selectedPhotographer == null) return;
+        
+        nameField.setText(selectedPhotographer.getName());
+        surnameField.setText(selectedPhotographer.getSurname());
+        phoneField.setText(selectedPhotographer.getPhone());
+        emailField.setText(selectedPhotographer.getEmail());
+        townField.setText(selectedPhotographer.getTown());
+        addressField.setText(selectedPhotographer.getAddress());
+    }//GEN-LAST:event_photographersListValueChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea addressField;
@@ -221,7 +238,7 @@ public class PhotographersForm extends javax.swing.JFrame {
     private javax.swing.JLabel nameLabel;
     private javax.swing.JTextField phoneField;
     private javax.swing.JLabel phoneLabel;
-    private javax.swing.JList<String> photographersList;
+    private javax.swing.JList<Photographer> photographersList;
     private javax.swing.JScrollPane photographersListScrollPane;
     private javax.swing.JLabel photoshootsLabel;
     private javax.swing.JTable photoshootsTable;
