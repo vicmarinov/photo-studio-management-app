@@ -5,6 +5,9 @@
 package app;
 
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import javax.swing.DefaultListModel;
@@ -102,6 +105,8 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         notesLabel = new javax.swing.JLabel();
         notesScrollPane = new javax.swing.JScrollPane();
         notesField = new javax.swing.JTextArea();
+        controlsPanel = new javax.swing.JPanel();
+        saveButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Фотосесии");
@@ -122,7 +127,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         detailsPanel.setPreferredSize(new java.awt.Dimension(750, 605));
         java.awt.GridBagLayout detailsPanelLayout = new java.awt.GridBagLayout();
         detailsPanelLayout.columnWidths = new int[] {0, 5, 0, 5, 0};
-        detailsPanelLayout.rowHeights = new int[] {0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0};
+        detailsPanelLayout.rowHeights = new int[] {0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0};
         detailsPanelLayout.columnWeights = new double[] {1.0, 0.0, 1.0, 0.0, 1.0};
         detailsPanel.setLayout(detailsPanelLayout);
 
@@ -362,6 +367,19 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         gridBagConstraints.weighty = 2.0;
         detailsPanel.add(notesScrollPane, gridBagConstraints);
 
+        controlsPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        saveButton.setText("Запази редакциите");
+        saveButton.addActionListener(this::saveButtonActionPerformed);
+        controlsPanel.add(saveButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 24;
+        gridBagConstraints.gridwidth = 5;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        detailsPanel.add(controlsPanel, gridBagConstraints);
+
         getContentPane().add(detailsPanel, java.awt.BorderLayout.CENTER);
 
         pack();
@@ -374,13 +392,17 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         if (selectedPhotoshoot == null) return;
         
         Date dateTime = Date.from(
-            selectedPhotoshoot.getDateTime().atZone(java.time.ZoneId.systemDefault()).toInstant()
+            selectedPhotoshoot.getDateTime().atZone(ZoneId.systemDefault()).toInstant()
         );
         
         Photographer photographer = null;
         for (int i = 0; i < photographerField.getItemCount(); i++) {
             Photographer itemPhotographer = photographerField.getItemAt(i);
             Photographer photoshootPhotographer = selectedPhotoshoot.getPhotographer();
+            
+            if (photoshootPhotographer == null) {
+                break;
+            }
             
             if (itemPhotographer.getId() == photoshootPhotographer.getId()) {
                 photographer = itemPhotographer;
@@ -404,6 +426,99 @@ public class PhotoshootsForm extends javax.swing.JFrame {
         notesField.setText(selectedPhotoshoot.getNotes());
     }//GEN-LAST:event_photoshootsListValueChanged
 
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+        Photoshoot selectedPhotoshoot = photoshootsList.getSelectedValue();
+        if (selectedPhotoshoot == null) return;
+        
+        String newName = nameField.getText().trim();
+        String newType = typeField.getText().trim();
+        LocalDateTime newDateTime = LocalDateTime.ofInstant(
+            ((Date) dateTimeField.getValue()).toInstant(),
+            ZoneId.systemDefault()
+        );
+        String newLocation = locationField.getText().trim();
+        String newClientName = clientNameField.getText().trim();
+        String newClientPhone = clientPhoneField.getText().trim();
+        String newClientEmail = clientEmailField.getText().trim();
+        String newClientTown = clientTownField.getText().trim();
+        String newClientAddress = clientAddressField.getText().trim();
+        double newPrice = (double) priceField.getValue();
+        boolean newIsPaid = paidCheckBox.isSelected();
+        boolean newIsCompleted = completedCheck.isSelected();
+        Photographer newPhotographer = (Photographer) photographerField.getSelectedItem();
+        String newNotes = notesField.getText().trim();
+        
+        List<String> errorMessages = new ArrayList<>();
+        
+        if (
+            newName.isBlank() || newType.isBlank() ||
+            newDateTime == null || newLocation.isBlank() ||
+            newClientName.isBlank() || newClientPhone.isBlank()
+        ) {
+            errorMessages.add("Полетата за название, тип, дата и час, локация, име и телефон на клиент са задължителни");
+        }
+        
+        if (!newClientPhone.isBlank() && !newClientPhone.matches("^\\+\\d(\\d|\\s)+$")) {
+            errorMessages.add("Невалиден формат на телефонния номер на клиента.");
+        }
+        
+        if (!newClientEmail.isBlank() && !newClientEmail.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+            errorMessages.add("Невалиден имейл адрес на клиента.");
+        }
+        
+        if (newPrice < 0) {
+            errorMessages.add("Невалидна цена.");
+        }
+        
+        if (!errorMessages.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                String.join(" ", errorMessages),
+                "Невалидни данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+            return;
+        }
+        
+        Photoshoot editedPhotoshoot = new Photoshoot(
+            selectedPhotoshoot.getId(),
+            newName, newType, newDateTime, newLocation,
+            newClientName, newClientPhone, newClientEmail,
+            newClientTown, newClientAddress,
+            newPrice, newIsPaid, newIsCompleted,
+            newPhotographer,
+            newNotes
+        );
+        
+        try {
+            boolean success = photoshootRepo.update(editedPhotoshoot);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотосесията не беше успешно редактирана.",
+                    "Неуспешна редакция",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        refresh();
+    }//GEN-LAST:event_saveButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel asidePanel;
     private javax.swing.JTextArea clientAddressField;
@@ -421,6 +536,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     private javax.swing.JLabel clientTownLabel;
     private javax.swing.JCheckBox completedCheck;
     private javax.swing.JLabel completedLabel;
+    private javax.swing.JPanel controlsPanel;
     private javax.swing.JSpinner dateTimeField;
     private javax.swing.JLabel dateTimeLabel;
     private javax.swing.JPanel detailsPanel;
@@ -439,6 +555,7 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     private javax.swing.JScrollPane photoshootsListScrollPane;
     private javax.swing.JSpinner priceField;
     private javax.swing.JLabel priceLabel;
+    private javax.swing.JButton saveButton;
     private javax.swing.JTextField typeField;
     private javax.swing.JLabel typeLabel;
     // End of variables declaration//GEN-END:variables
