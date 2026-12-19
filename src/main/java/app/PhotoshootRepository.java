@@ -53,7 +53,15 @@ public class PhotoshootRepository {
     }
     
     public List<Photoshoot> getAll() throws SQLException {
+        return getAll(null);
+    }
+    
+    public List<Photoshoot> getAll(String nameAndTypeFilter) throws SQLException {
         List<Photoshoot> allPhotoshoots = new ArrayList<>();
+        
+        String filter = nameAndTypeFilter == null || nameAndTypeFilter.trim().isBlank()
+            ? "%"
+            : "%" + nameAndTypeFilter.trim().toLowerCase() + "%";
         
         try (
             PreparedStatement statement = connection.prepareStatement("""
@@ -62,14 +70,19 @@ public class PhotoshootRepository {
                     client_phone, client_email, client_town, client_address,
                     price, is_paid, is_completed, photographer_id, notes
                 FROM photoshoots
+                WHERE LOWER(CONCAT_WS(' ', name, CONCAT_WS('', '(', type, ')'))) LIKE ?
                 ORDER BY date_time, name
             """);
-            
-            ResultSet resultSet = statement.executeQuery();
         ) {
-            while (resultSet.next()) {
-                Photoshoot photoshoot = readPhotoshoot(resultSet);
-                allPhotoshoots.add(photoshoot);
+            statement.setString(1, filter);
+            
+            try (
+                ResultSet resultSet = statement.executeQuery();
+            ) {
+                while (resultSet.next()) {
+                    Photoshoot photoshoot = readPhotoshoot(resultSet);
+                    allPhotoshoots.add(photoshoot);
+                }
             }
         }
         
