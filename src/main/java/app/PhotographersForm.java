@@ -297,7 +297,19 @@ public class PhotographersForm extends javax.swing.JFrame {
         );
         
         try {
-            photographerRepo.update(editedPhotographer);
+            boolean success = photographerRepo.update(editedPhotographer);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотографът не беше успешно редактиран.",
+                    "Неуспешна редакция",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
         } catch (SQLException error) {
             JOptionPane.showMessageDialog(
                 this,
