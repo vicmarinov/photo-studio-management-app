@@ -79,6 +79,7 @@ public class PhotographersForm extends javax.swing.JFrame {
         photoshootsTable = new javax.swing.JTable();
         controlsPanel = new javax.swing.JPanel();
         saveButton = new javax.swing.JToggleButton();
+        deleteButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Фотографи");
@@ -216,6 +217,10 @@ public class PhotographersForm extends javax.swing.JFrame {
         saveButton.addActionListener(this::saveButtonActionPerformed);
         controlsPanel.add(saveButton);
 
+        deleteButton.setText("Изтрий фотографа");
+        deleteButton.addActionListener(this::deleteButtonActionPerformed);
+        controlsPanel.add(deleteButton);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 20;
@@ -307,12 +312,63 @@ public class PhotographersForm extends javax.swing.JFrame {
         refresh();
     }//GEN-LAST:event_saveButtonActionPerformed
 
+    private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
+        Photographer selectedPhotographer = photographersList.getSelectedValue();
+        if (selectedPhotographer == null) return;
+        
+        int wannaDelete = JOptionPane.showConfirmDialog(
+            this,
+            "Наистина ли искате да изтриете този фотограф:" + "\n" + selectedPhotographer,
+            "Потвърждение за изтриване",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+        
+        if (wannaDelete != JOptionPane.YES_OPTION) return;
+        
+        try {
+            int idToDelete = selectedPhotographer.getId();
+            boolean success = photographerRepo.deleteById(idToDelete);
+            
+            if (!success) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Фотографът не беше успешно изтрит.",
+                    "Неуспешно изтриване",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                
+                return;
+            }
+            
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        nameField.setText("");
+        surnameField.setText("");
+        phoneField.setText("");
+        emailField.setText("");
+        townField.setText("");
+        addressField.setText("");
+        
+        refresh();
+    }//GEN-LAST:event_deleteButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea addressField;
     private javax.swing.JScrollPane addressFieldScrollPane;
     private javax.swing.JLabel addressLabel;
     private javax.swing.JPanel asidePanel;
     private javax.swing.JPanel controlsPanel;
+    private javax.swing.JButton deleteButton;
     private javax.swing.JPanel detailsPanel;
     private javax.swing.JTextField emailField;
     private javax.swing.JLabel emailLabel;
