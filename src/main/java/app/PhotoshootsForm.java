@@ -39,15 +39,26 @@ public class PhotoshootsForm extends javax.swing.JFrame {
     
     private void refresh() {
         try {
-            List<Photoshoot> photoshoots = photoshootRepo.getAll();
+            Photoshoot selectedPhotoshoot = photoshootsList.getSelectedValue();
             
+            List<Photoshoot> photoshoots = photoshootRepo.getAll();
             listModel.clear();
-            photoshoots.forEach(photoshoot -> listModel.addElement(photoshoot));
+            for (Photoshoot photoshoot : photoshoots) {
+                listModel.addElement(photoshoot);
+                
+                if (
+                    selectedPhotoshoot != null &&
+                    selectedPhotoshoot.getId() == photoshoot.getId()
+                ) {
+                    selectedPhotoshoot = photoshoot;
+                }
+            }
             
             List<Photographer> photographers = photographerRepo.getAll();
-            
             photographerField.removeAllItems();
             photographers.forEach(photographer -> photographerField.addItem(photographer));
+            
+            photoshootsList.setSelectedValue(selectedPhotoshoot, true);
             
         } catch (SQLException error) {
             JOptionPane.showMessageDialog(
