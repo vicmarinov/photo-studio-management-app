@@ -5,6 +5,7 @@
 package app;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
@@ -76,6 +77,8 @@ public class PhotographersForm extends javax.swing.JFrame {
         photoshootsLabel = new javax.swing.JLabel();
         photoshootsTableScrollPane = new javax.swing.JScrollPane();
         photoshootsTable = new javax.swing.JTable();
+        controlsPanel = new javax.swing.JPanel();
+        saveButton = new javax.swing.JToggleButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Фотографи");
@@ -95,7 +98,7 @@ public class PhotographersForm extends javax.swing.JFrame {
         detailsPanel.setPreferredSize(new java.awt.Dimension(750, 300));
         java.awt.GridBagLayout detailsPanelLayout = new java.awt.GridBagLayout();
         detailsPanelLayout.columnWidths = new int[] {0, 5, 0};
-        detailsPanelLayout.rowHeights = new int[] {0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0};
+        detailsPanelLayout.rowHeights = new int[] {0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0};
         detailsPanelLayout.columnWeights = new double[] {1.0, 0.0, 1.0};
         detailsPanel.setLayout(detailsPanelLayout);
 
@@ -207,6 +210,19 @@ public class PhotographersForm extends javax.swing.JFrame {
         gridBagConstraints.weighty = 3.0;
         detailsPanel.add(photoshootsTableScrollPane, gridBagConstraints);
 
+        controlsPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        saveButton.setText("Запази редакциите");
+        saveButton.addActionListener(this::saveButtonActionPerformed);
+        controlsPanel.add(saveButton);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 20;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        detailsPanel.add(controlsPanel, gridBagConstraints);
+
         getContentPane().add(detailsPanel, java.awt.BorderLayout.CENTER);
 
         pack();
@@ -226,11 +242,77 @@ public class PhotographersForm extends javax.swing.JFrame {
         addressField.setText(selectedPhotographer.getAddress());
     }//GEN-LAST:event_photographersListValueChanged
 
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+        Photographer selectedPhotographer = photographersList.getSelectedValue();
+        if (selectedPhotographer == null) return;
+        
+        String newName = nameField.getText().trim();
+        String newSurname = surnameField.getText().trim();
+        String newPhone = phoneField.getText().trim();
+        String newEmail = emailField.getText().trim();
+        String newTown = townField.getText().trim();
+        String newAddress = addressField.getText().trim();
+        
+        List<String> errorMessages = new ArrayList<>();
+        
+        if (
+            newName.isBlank() || newSurname.isBlank() || newPhone.isBlank() ||
+            newEmail.isBlank() || newTown.isBlank() || newAddress.isBlank()
+        ) {
+            errorMessages.add("Всички полета са задължителни.");
+        }
+        
+        if (!newPhone.isBlank() && !newPhone.matches("^\\+\\d(\\d|\\s)+$")) {
+            errorMessages.add("Невалиден формат на телефонния номер.");
+        }
+        
+        if (!newEmail.isBlank() && !newEmail.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+            errorMessages.add("Невалиден имейл адрес.");
+        }
+        
+        if (errorMessages.size() > 0) {
+            JOptionPane.showMessageDialog(
+                this,
+                String.join(" ", errorMessages),
+                "Невалидни данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+       
+        Photographer editedPhotographer = new Photographer(
+            selectedPhotographer.getId(),
+            newName,
+            newSurname,
+            newPhone,
+            newEmail,
+            newTown,
+            newAddress
+        );
+        
+        try {
+            photographerRepo.update(editedPhotographer);
+        } catch (SQLException error) {
+            JOptionPane.showMessageDialog(
+                this,
+                error.getMessage(),
+                "Грешка при заявка към базата данни",
+                JOptionPane.ERROR_MESSAGE
+            );
+            
+            return;
+        }
+        
+        refresh();
+    }//GEN-LAST:event_saveButtonActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea addressField;
     private javax.swing.JScrollPane addressFieldScrollPane;
     private javax.swing.JLabel addressLabel;
     private javax.swing.JPanel asidePanel;
+    private javax.swing.JPanel controlsPanel;
     private javax.swing.JPanel detailsPanel;
     private javax.swing.JTextField emailField;
     private javax.swing.JLabel emailLabel;
@@ -243,6 +325,7 @@ public class PhotographersForm extends javax.swing.JFrame {
     private javax.swing.JLabel photoshootsLabel;
     private javax.swing.JTable photoshootsTable;
     private javax.swing.JScrollPane photoshootsTableScrollPane;
+    private javax.swing.JToggleButton saveButton;
     private javax.swing.JTextField surnameField;
     private javax.swing.JLabel surnameLabel;
     private javax.swing.JTextField townField;
