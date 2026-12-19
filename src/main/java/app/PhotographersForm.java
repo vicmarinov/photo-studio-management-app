@@ -45,10 +45,23 @@ public class PhotographersForm extends javax.swing.JFrame {
     
     private void refresh() {
         try {
-            List<Photographer> photographers = photographerRepo.getAll();
+            Photographer selectedPhotographer = photographersList.getSelectedValue();
             
+            List<Photographer> photographers = photographerRepo.getAll();
             listModel.clear();
-            photographers.forEach(photographer -> listModel.addElement(photographer));
+            for (Photographer photographer : photographers) {
+                listModel.addElement(photographer);
+                
+                if (
+                    selectedPhotographer != null &&
+                    selectedPhotographer.getId() == photographer.getId()
+                ) {
+                    selectedPhotographer = photographer;
+                }
+            }
+            
+            photographersList.setSelectedValue(selectedPhotographer, true);
+            
         } catch (SQLException error) {
             JOptionPane.showMessageDialog(
                 this,
@@ -407,6 +420,7 @@ public class PhotographersForm extends javax.swing.JFrame {
         emailField.setText("");
         townField.setText("");
         addressField.setText("");
+        photoshootsTableModel.setRowCount(0);
         
         refresh();
     }//GEN-LAST:event_deleteButtonActionPerformed
